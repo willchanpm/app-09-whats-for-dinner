@@ -1,8 +1,22 @@
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Lazy initialization: only create the OpenAI client when it's actually needed
+// This prevents build-time errors when the API key isn't available during build
+let openai: OpenAI | null = null;
+
+function getOpenAIClient(): OpenAI {
+  // If client doesn't exist yet, create it now
+  if (!openai) {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new Error('OPENAI_API_KEY environment variable is required');
+    }
+    openai = new OpenAI({
+      apiKey: apiKey,
+    });
+  }
+  return openai;
+}
 
 type RecipeRequest = {
   protein: string;
@@ -59,7 +73,10 @@ Instructions:
 
 Respond only with the recipe in this format, no extra commentary.`;
 
-  const completion = await openai.chat.completions.create({
+  // Get the OpenAI client (lazy initialization)
+  const client = getOpenAIClient();
+  
+  const completion = await client.chat.completions.create({
     messages: [{ role: 'user', content: prompt }],
     model: 'gpt-3.5-turbo',
     temperature: 0.7,
