@@ -78,9 +78,9 @@ Respond only with the recipe in this format, no extra commentary.`;
   
   const completion = await client.chat.completions.create({
     messages: [{ role: 'user', content: prompt }],
-    model: 'gpt-3.5-turbo',
-    temperature: 0.7,
-    max_tokens: 1000,
+    model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
+
+    max_completion_tokens: 1000,
   });
 
   const response = completion.choices[0]?.message?.content;
