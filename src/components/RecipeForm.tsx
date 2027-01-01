@@ -1,6 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Listbox,
+  ListboxButton,
+  ListboxOptions,
+  ListboxOption,
+  Label,
+} from "@headlessui/react";
+import { ChevronDownIcon, CheckIcon } from "@heroicons/react/20/solid";
 import styles from "./RecipeForm.module.css";
 
 type FormData = {
@@ -48,6 +56,7 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
     cuisine: CUISINES[0],
     time: 30,
   });
+  const [editing, setEditing] = useState({ protein: false, carb: false });
   const [customVegetable, setCustomVegetable] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,6 +102,7 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
       cuisine: randomCuisine,
       time: randomTime,
     };
+    setEditing({ protein: false, carb: false });
     setFormData(pick);
     onSubmit(pick);
   };
@@ -100,43 +110,65 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <fieldset disabled={isLoading}>
-        <legend>01　Start with a base</legend>
+        <legend className={styles.srOnly}>Base ingredients</legend>
         {(
           [
             ["protein", "Protein", PROTEINS],
-            ["carb", "Carb", CARBS],
+            ["carb", "Grain or starch", CARBS],
           ] as const
         ).map(([key, label, options]) => (
-          <section key={key}>
-            <label htmlFor={key}>{label}</label>
+          <section key={key} aria-labelledby={key + "-heading"}>
+            <div className={styles.row}>
+              <h2 id={key + "-heading"}>{label}</h2>
+              <button
+                className={styles.custom}
+                type="button"
+                aria-expanded={editing[key]}
+                onClick={() => {
+                  if (editing[key] && !options.some((v) => v === formData[key]))
+                    setFormData({ ...formData, [key]: options[0] });
+                  setEditing({ ...editing, [key]: !editing[key] });
+                }}
+              >
+                {editing[key] ? "Use presets" : "Type your own"}
+              </button>
+            </div>
             <div>
               {options.map((v) => (
                 <button
                   type="button"
                   key={v}
                   aria-pressed={formData[key] === v}
-                  onClick={() => setFormData({ ...formData, [key]: v })}
+                  onClick={() => {
+                    setFormData({ ...formData, [key]: v });
+                    setEditing({ ...editing, [key]: false });
+                  }}
                 >
                   {v}
                 </button>
               ))}
             </div>
-            <input
-              id={key}
-              value={formData[key]}
-              onChange={(e) =>
-                setFormData({ ...formData, [key]: e.target.value })
-              }
-              placeholder={"Type another " + label.toLowerCase()}
-              required
-              pattern=".*\S.*"
-            />
+            {(editing[key] || !options.some((v) => v === formData[key])) && (
+              <input
+                aria-label={"Custom " + label.toLowerCase()}
+                autoFocus
+                onFocus={(e) => e.target.select()}
+                id={key}
+                value={formData[key]}
+                onChange={(e) =>
+                  setFormData({ ...formData, [key]: e.target.value })
+                }
+                placeholder="Type an ingredient"
+                required
+                pattern=".*\S.*"
+              />
+            )}
           </section>
         ))}
       </fieldset>
       <fieldset disabled={isLoading}>
-        <legend>02　Pick your vegetables</legend>
-        <div>
+        <legend>Vegetables</legend>
+        <div className={styles.vegetables}>
           {VEGETABLES.map((v) => (
             <button
               key={v}
@@ -144,7 +176,9 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
               aria-pressed={formData.vegetables.includes(v)}
               onClick={() => handleVegetableChange(v)}
             >
-              {formData.vegetables.includes(v) ? "✓ " : "+ "}
+              <span aria-hidden="true">
+                {formData.vegetables.includes(v) && <CheckIcon width={16} />}
+              </span>
               {v}
             </button>
           ))}
@@ -161,36 +195,60 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
         )}
       </fieldset>
       <fieldset className={styles.finish} disabled={isLoading}>
-        <legend>03　Make it yours</legend>
-        <label>
-          Cuisine
-          <select
+        <legend className={styles.srOnly}>Preferences</legend>
+        <div className={styles.preferences}>
+          <Listbox
+            as="div"
             value={formData.cuisine}
-            onChange={(e) =>
-              setFormData({ ...formData, cuisine: e.target.value })
-            }
+            disabled={isLoading}
+            onChange={(cuisine) => setFormData({ ...formData, cuisine })}
           >
-            {CUISINES.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Minutes
-          <input
-            type="number"
-            min="5"
-            max="180"
-            required
-            value={formData.time || ""}
-            onChange={(e) =>
-              setFormData({ ...formData, time: Number(e.target.value) })
-            }
-          />
-        </label>
+            <Label>Cuisine</Label>
+            <ListboxButton
+              className={styles.trigger}
+              type="button"
+              onKeyDown={(event) => {
+                // Enter on the closed listbox should open it without submitting the recipe.
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  event.currentTarget.click();
+                }
+              }}
+            >
+              {formData.cuisine}
+              <ChevronDownIcon aria-hidden="true" width={20} />
+            </ListboxButton>
+            <ListboxOptions
+              anchor={{ to: "bottom start", gap: 6, padding: 12 }}
+              className={styles.choices}
+            >
+              {CUISINES.map((c) => (
+                <ListboxOption key={c} value={c} className={styles.option}>
+                  {c}
+                  {c === formData.cuisine && (
+                    <CheckIcon width={20} aria-hidden="true" />
+                  )}
+                </ListboxOption>
+              ))}
+            </ListboxOptions>
+          </Listbox>
+          <label>
+            Minutes
+            <input
+              type="number"
+              min="5"
+              max="180"
+              required
+              value={formData.time || ""}
+              onChange={(e) =>
+                setFormData({ ...formData, time: Number(e.target.value) })
+              }
+            />
+          </label>
+        </div>
       </fieldset>
       <aside>
-        <small>TONIGHT’S MENU</small>
+        <small>On the menu</small>
         <h2>
           {formData.protein || "…"} &amp; {formData.carb || "…"}
         </h2>
@@ -207,7 +265,7 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
           type="submit"
           disabled={isLoading || !formData.vegetables.length}
         >
-          {isLoading ? "Cooking up ideas…" : "Generate recipe →"}
+          {isLoading ? "Writing recipe…" : "Generate recipe"}
         </button>
         <button type="button" disabled={isLoading} onClick={handleSurpriseMe}>
           Surprise me

@@ -1,131 +1,251 @@
 .form {
   display: grid;
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
-.form fieldset,
-.form section,
-.form div,
-.finish label {
+.form * {
   min-width: 0;
 }
 .form fieldset {
   border: 0;
-  border-top: 1px solid #d5c7ad;
-  padding-top: 14px;
 }
-.form legend,
-.form aside small {
-  font-size: 13px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  font-weight: 800;
-  padding-right: 12px;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
 }
-.form section {
-  display: grid;
-  grid-template-columns: 1fr minmax(110px, 34%);
-  gap: 8px;
-  align-items: center;
+.form h2,
+.form legend:not(.srOnly) {
+  font:
+    normal 24px/1.2 Georgia,
+    serif;
+  letter-spacing: -0.02em;
 }
 .form section + section {
   margin-top: 16px;
 }
-.form section div {
-  grid-column: 1/-1;
-  grid-row: 2;
+.form section > div:not(.row),
+.vegetables {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
-.form div,
-.finish {
+.form .row {
   display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
 }
 .form button,
 .form input,
-.form select {
+.choices {
   font: inherit;
   color: inherit;
   font-size: 16px;
-  border: 1px solid #b6a991;
-  background: #fffdf4;
-  padding: 9px 12px;
-  min-height: 44px;
-  border-radius: 24px;
-  cursor: pointer;
+  background: #fff;
+  border: 1px solid #c6cbbf;
+  border-radius: 8px;
 }
-.form button[aria-pressed="true"] {
-  background: #23482e;
-  border-color: #23482e;
+.form button,
+.form input {
+  padding: 10px;
+  min-height: 46px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.form .custom {
+  font-size: 14px;
+  color: #435f4a;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 4px 0 4px 6px;
+  background: none;
+  border: none;
+}
+.form section button[aria-pressed="true"] {
+  background: #27533d;
+  color: white;
+  border-color: #27533d;
+}
+.form section > div:not(.row) button {
+  font-size: 15px;
+  padding: 9px 4px;
+}
+.form .vegetables {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+  gap: 0 8px;
+}
+.vegetables button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.vegetables span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid #8b9788;
+  background: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+.vegetables button[aria-pressed="true"] span {
+  background: #27533d;
+  border-color: #27533d;
   color: white;
 }
+.preferences {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, 32%);
+  gap: 14px;
+}
 .form label {
-  font-weight: 700;
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
 }
 .form input,
-.form select {
+.form .trigger {
   width: 100%;
-  border-radius: 6px;
-  cursor: auto;
+  margin-top: 7px;
+  font-weight: 400;
+  padding: 10px 12px;
+  min-height: 48px;
 }
-.form div + input,
-.finish input,
-.finish select {
-  margin-top: 8px;
+.form input {
+  cursor: text;
 }
-.finish label:first-child {
-  flex: 2;
+.trigger,
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
 }
-.finish label:last-child {
-  flex: 1;
+.trigger svg,
+.option svg {
+  flex: none;
+  color: #27533d;
+}
+.choices {
+  width: max(var(--button-width), 200px);
+  max-width: calc(100vw - 24px);
+  max-height: min(370px, 65dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  box-shadow: 0 8px 24px #19342220;
+  z-index: 20;
+}
+.option {
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.option[data-selected] {
+  font-weight: 600;
+  color: #214b32;
+}
+.option[data-focus] {
+  background: #e7efe5;
 }
 .form aside {
-  padding: 26px;
-  background: white;
-  border-top: 6px solid #bb3225;
-  box-shadow: 0 4px 14px #74321111;
-}
-.form h2 {
-  font: bold 38px/1.08 Georgia;
-  letter-spacing: -0.04em;
+  padding: clamp(20px, 2.5vw, 32px);
+  background: #ebefe4;
+  border-radius: 12px;
   overflow-wrap: anywhere;
-  margin: 22px 0 10px;
+}
+.form aside small {
+  font-size: 15px;
+  color: #445942;
+}
+.form aside h2 {
+  font-size: 32px;
+  margin: 12px 0;
 }
 .form aside p {
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  line-height: 1.55;
 }
 .form aside b {
   display: block;
-  border-block: 1px dashed #948974;
+  font-weight: 500;
+  border-top: 1px solid #bcc8b4;
+  margin-top: 18px;
   padding: 16px 0;
-  margin: 20px 0;
 }
 .form aside button {
   width: 100%;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 6px;
+  background: transparent;
+  border: 0;
 }
 .form button[type="submit"] {
   color: white;
-  background: #bc3022;
-  border: 0;
+  background: #234b34;
 }
 .form button:disabled {
-  opacity: 0.58;
+  opacity: 0.65;
   cursor: default;
 }
-.form button:hover:not(:disabled) {
-  box-shadow: 0 0 0 2px #9a642b;
+@media (hover: hover) {
+  .form button:hover:enabled {
+    box-shadow: inset 0 0 0 1px #68866c;
+  }
 }
-@media (min-width: 850px) {
+@media (max-width: 370px) {
+  .preferences {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vegetables button {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .form section > div:not(.row) button {
+    font-size: 14px;
+  }
+}
+@media (min-width: 540px) {
+  .form .vegetables {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 670px) {
+  .form section > div:not(.row) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 860px) {
   .form {
-    grid-template-columns: 1fr 32%;
-    column-gap: 6%;
+    grid-template-columns: minmax(0, 1fr) 33%;
+    column-gap: 5%;
   }
   .form aside {
     grid-column: 2;
     grid-row: 1/4;
+  }
+}
+@media (min-width: 860px) and (max-width: 975px) {
+  .form section > div:not(.row) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 860px) and (min-height: 620px) {
+  .form aside {
     position: sticky;
     top: 20px;
   }
