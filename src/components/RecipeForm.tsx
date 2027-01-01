@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import styles from "./RecipeForm.module.css";
-import ComboboxInput from "./ComboboxInput";
 
 type FormData = {
   protein: string;
@@ -87,124 +86,133 @@ export default function RecipeForm({ onSubmit, isLoading }: Props) {
     const randomTime = Math.floor(Math.random() * 120) + 15; // 15-135 minutes
 
     // Use the same onSubmit handler as the form
-    onSubmit({
+    const pick = {
       protein: randomProtein,
       carb: randomCarb,
-      vegetables: randomVegetables,
+      vegetables: [...new Set(randomVegetables)],
       cuisine: randomCuisine,
       time: randomTime,
-    });
+    };
+    setFormData(pick);
+    onSubmit(pick);
   };
 
   return (
-    <div className={styles.container}>
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <div className={styles.formGroup}>
-          <ComboboxInput
-            id="protein"
-            label="Protein:"
-            options={PROTEINS}
-            value={formData.protein}
-            onChange={(value) =>
-              setFormData((prev) => ({ ...prev, protein: value }))
-            }
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <ComboboxInput
-            id="carb"
-            label="Carb:"
-            options={CARBS}
-            value={formData.carb}
-            onChange={(value) =>
-              setFormData((prev) => ({ ...prev, carb: value }))
-            }
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label>Vegetables:</label>
-          <div className={styles.checkboxGroup}>
-            {VEGETABLES.map((vegetable) => (
-              <label key={vegetable} className={styles.checkbox}>
-                <input
-                  type="checkbox"
-                  checked={formData.vegetables.includes(vegetable)}
-                  onChange={() => handleVegetableChange(vegetable)}
-                />
-                {vegetable}
-              </label>
-            ))}
-          </div>
-          {formData.vegetables.includes("Other") && (
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <fieldset disabled={isLoading}>
+        <legend>01　Start with a base</legend>
+        {(
+          [
+            ["protein", "Protein", PROTEINS],
+            ["carb", "Carb", CARBS],
+          ] as const
+        ).map(([key, label, options]) => (
+          <section key={key}>
+            <label htmlFor={key}>{label}</label>
+            <div>
+              {options.map((v) => (
+                <button
+                  type="button"
+                  key={v}
+                  aria-pressed={formData[key] === v}
+                  onClick={() => setFormData({ ...formData, [key]: v })}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
             <input
-              type="text"
-              placeholder="Enter vegetable"
-              value={customVegetable}
-              onChange={(e) => setCustomVegetable(e.target.value)}
-              className={styles.customVegetableInput}
+              id={key}
+              value={formData[key]}
+              onChange={(e) =>
+                setFormData({ ...formData, [key]: e.target.value })
+              }
+              placeholder={"Type another " + label.toLowerCase()}
               required
+              pattern=".*\S.*"
             />
-          )}
+          </section>
+        ))}
+      </fieldset>
+      <fieldset disabled={isLoading}>
+        <legend>02　Pick your vegetables</legend>
+        <div>
+          {VEGETABLES.map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={formData.vegetables.includes(v)}
+              onClick={() => handleVegetableChange(v)}
+            >
+              {formData.vegetables.includes(v) ? "✓ " : "+ "}
+              {v}
+            </button>
+          ))}
         </div>
-
-        <div className={styles.formGroup}>
-          <label htmlFor="cuisine">Cuisine:</label>
+        {formData.vegetables.includes("Other") && (
+          <input
+            aria-label="Other vegetable"
+            value={customVegetable}
+            onChange={(e) => setCustomVegetable(e.target.value)}
+            placeholder="Another vegetable"
+            required
+            pattern=".*\S.*"
+          />
+        )}
+      </fieldset>
+      <fieldset className={styles.finish} disabled={isLoading}>
+        <legend>03　Make it yours</legend>
+        <label>
+          Cuisine
           <select
-            id="cuisine"
             value={formData.cuisine}
             onChange={(e) =>
-              setFormData((prev) => ({ ...prev, cuisine: e.target.value }))
+              setFormData({ ...formData, cuisine: e.target.value })
             }
           >
-            {CUISINES.map((cuisine) => (
-              <option key={cuisine} value={cuisine}>
-                {cuisine}
-              </option>
+            {CUISINES.map((v) => (
+              <option key={v}>{v}</option>
             ))}
           </select>
-        </div>
-
-        <div className={styles.formGroup}>
-          <label htmlFor="time">Time to Cook (minutes):</label>
+        </label>
+        <label>
+          Minutes
           <input
             type="number"
-            id="time"
             min="5"
             max="180"
-            value={formData.time}
+            required
+            value={formData.time || ""}
             onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                time: parseInt(e.target.value),
-              }))
+              setFormData({ ...formData, time: Number(e.target.value) })
             }
           />
-        </div>
-
-        <div className={styles.buttonContainer}>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={
-              isLoading ||
-              formData.vegetables.length === 0 ||
-              (formData.vegetables.includes("Other") && !customVegetable)
-            }
-          >
-            {isLoading ? "Generating Recipe..." : "Generate Recipe"}
-          </button>
-          <button
-            type="button"
-            className={styles.surpriseButton}
-            onClick={handleSurpriseMe}
-            disabled={isLoading}
-          >
-            {isLoading ? "Generating..." : "✨ Surprise Me!"}
-          </button>
-        </div>
-      </form>
-    </div>
+        </label>
+      </fieldset>
+      <aside>
+        <small>TONIGHT’S MENU</small>
+        <h2>
+          {formData.protein || "…"} &amp; {formData.carb || "…"}
+        </h2>
+        <p>
+          {formData.vegetables
+            .map((v) => (v === "Other" ? customVegetable : v))
+            .filter(Boolean)
+            .join(" · ") || "Choose at least one vegetable."}
+        </p>
+        <b>
+          {formData.cuisine} · {formData.time} min
+        </b>
+        <button
+          type="submit"
+          disabled={isLoading || !formData.vegetables.length}
+        >
+          {isLoading ? "Cooking up ideas…" : "Generate recipe →"}
+        </button>
+        <button type="button" disabled={isLoading} onClick={handleSurpriseMe}>
+          Surprise me
+        </button>
+      </aside>
+    </form>
   );
 }

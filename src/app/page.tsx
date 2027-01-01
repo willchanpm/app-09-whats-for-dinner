@@ -38,9 +38,10 @@ export default function Home() {
 
       const data = await response.json();
       setRecipe(data);
+      window.scrollTo(0, 0);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to generate recipe"
+        err instanceof Error ? err.message : "Failed to generate recipe",
       );
     } finally {
       setIsLoading(false);
@@ -48,17 +49,32 @@ export default function Home() {
   };
 
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
-        <h1>What&apos;s for Dinner?</h1>
-        <p>Select your ingredients and preferences to generate a recipe</p>
+    <main className={styles.container}>
+      <header>
+        <h1>
+          What’s for <i>Dinner?</i>
+        </h1>
+        <svg viewBox="0 0 210 104" aria-hidden="true">
+          <g fill="#ce3923">
+            <circle cx="52" cy="61" r="40" />
+            <circle cx="124" cy="50" r="47" />
+          </g>
+          <path
+            fill="#205633"
+            d="M55 36L23 21 49 23 56 4 61 24 84 19 63 36 64 52ZM122 30L91 10 120 16 131 0 133 15 157 10 136 28 129 46ZM152 100Q159 49 210 35Q207 98 152 100"
+          />
+        </svg>
       </header>
-
-      <RecipeForm onSubmit={handleSubmit} isLoading={isLoading} />
-
-      {error && <div className={styles.error}>{error}</div>}
-
-      {recipe && <RecipeResult recipe={recipe} />}
-    </div>
+      <div hidden={!!recipe}>
+        <RecipeForm onSubmit={handleSubmit} isLoading={isLoading} />
+      </div>
+      {error && <p role="alert">{error}. Please try again.</p>}
+      {recipe && (
+        <article>
+          <button onClick={() => setRecipe(null)}>← Edit ingredients</button>
+          <RecipeResult recipe={recipe} />
+        </article>
+      )}
+    </main>
   );
 }
